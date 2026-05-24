@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Random Read ✨ Live Cloud Edition</title>
+    
+    <!-- TailWind CSS & Google Fonts -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        cute: ['Nunito', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                        funky: ['Space Grotesk', 'sans-serif'],
+                    },
+                    colors: {
+                        pastel: {
+                            pink: '#FFD1DC',
+                            pinkDark: '#FFB6C1',
+                            purple: '#E6E6FA',
+                            purpleDark: '#DCD0FF',
+                            blue: '#AEC6CF',
+                            yellow: '#FFF9A6',
+                            green: '#B2FBA5',
+                            dark: '#2D3748',
+                            coral: '#FFB3BA'
+                        }
+                    },
+                    animation: {
+                        'float': 'float 4s ease-in-out infinite',
+                        'bounce-slight': 'bounceSlight 2.5s infinite',
+                        'spin-slow': 'spin 12s linear infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-12px)' },
+                        },
+                        bounceSlight: {
+                            '0%, 100%': { transform: 'translateY(-3%)', animationTimingFunction: 'cubic-bezier(0.8, 0, 1, 1)' },
+                            '50%': { transform: 'translateY(0)', animationTimingFunction: 'cubic-bezier(0, 0, 0.2, 1)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        body {
+            background-color: #FAF9F6;
+            color: #2D3748;
+            overflow-x: hidden;
+        }
+        
+        /* Cute Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #FAF9F6;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #FFD1DC;
+            border-radius: 99px;
+            border: 2px solid #FAF9F6;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #FFB6C1;
+        }
+
+        .glass-nav {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            border-bottom: 2px solid rgba(255, 209, 220, 0.4);
+        }
+
+        .book-shadow {
+            box-shadow: 6px 6px 0px rgba(45, 55, 72, 0.08);
+            transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .book-shadow:hover {
+            transform: translateY(-6px) rotate(1deg);
+            box-shadow: 8px 12px 0px rgba(255, 209, 220, 0.7);
+        }
+
+        .hide-scroll::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scroll {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Modal transitions */
+        .modal-active {
+            opacity: 1 !important;
+            pointer-events: auto !important;
+            transform: scale(1) !important;
+        }
+
+        /* Loading skeleton shine */
+        .skeleton {
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 200% 100%;
+            animation: loading-shimmer 1.5s infinite;
+        }
+        @keyframes loading-shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+    </style>
+</head>
+<body class="font-sans antialiased pb-20 md:pb-0 pt-16">
+
+    <!-- Alert/Notification Custom Toast Container -->
+    <div id="toast-container" class="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-[9999] flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Live Database Connection Status Indicator -->
+    <div id="db-status-badge" class="fixed top-20 right-4 z-40 bg-amber-100 text-amber-800 text-[11px] font-bold px-3 py-1.5 rounded-full border border-amber-200 shadow-sm flex items-center gap-1.5 animate-pulse">
+        <i class="fa-solid fa-cloud-arrow-up"></i>
+        <span>Connecting Cloud...</span>
+    </div>
+
+    <!-- Glassmorphic Navbar -->
+    <nav class="glass-nav fixed top-0 w-full z-50 h-16 flex items-center justify-between px-4 md:px-8">
+        <div class="flex items-center gap-2.5 cursor-pointer" onclick="app.navigate('home')">
+            <div class="w-10 h-10 bg-pastel-pink rounded-xl flex items-center justify-center shadow-inner">
+                <i class="fa-solid fa-book-open text-white text-lg animate-bounce-slight"></i>
+            </div>
+            <span class="font-cute font-black text-2xl tracking-tight text-gray-800">Random Read <span class="text-pink-400">✨</span></span>
+        </div>
+        
+        <!-- Desktop Navigation Items -->
+        <div class="hidden md:flex items-center gap-8 font-cute font-extrabold text-gray-600">
+            <button onclick="app.navigate('home')" class="hover:text-pink-400 transition-colors flex items-center gap-1.5"><i class="fa-solid fa-compass"></i> Explore</button>
+            <button onclick="app.navigate('library')" class="hover:text-pink-400 transition-colors flex items-center gap-1.5"><i class="fa-solid fa-bookmark"></i> My Library</button>
+            <button onclick="app.navigate('write')" class="hover:text-pink-400 transition-colors flex items-center gap-1.5"><i class="fa-solid fa-feather-pointed"></i> Create</button>
+            <button onclick="app.navigate('communities')" class="hover:text-pink-400 transition-colors flex items-center gap-1.5"><i class="fa-solid fa-heart"></i> Communities</button>
+            <div id="desktop-auth-area" class="ml-4 border-l pl-6 border-pink-100">
+                <!-- Injected via Auth status listener -->
+            </div>
+        </div>
+
+        <!-- Mobile Quick Profile Target -->
+        <div class="md:hidden flex items-center gap-2">
+            <button onclick="app.navigate('profile')" class="w-10 h-10 rounded-xl bg-pastel-pink text-white flex items-center justify-center border-2 border-white shadow-md">
+                <i class="fa-solid fa-sparkles text-sm"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Application Frame -->
+    <main id="app-content" class="min-h-screen w-full max-w-7xl mx-auto p-4 md:p-8">
+        <!-- Content gets dynamic swap-out -->
+        <div class="flex flex-col items-center justify-center h-96">
+            <div class="w-16 h-16 border-4 border-pastel-pink border-t-pink-500 rounded-full animate-spin"></div>
+            <p class="font-cute font-bold text-gray-500 mt-4">Waking up the local bookshelves...</p>
+        </div>
+    </main>
+
+    <!-- Mobile Adaptive Bottom Navigator -->
+    <nav class="md:hidden fixed bottom-0 w-full bg-white border-t border-gray-100 flex justify-around items-center h-16 z-50 pb-safe shadow-[0_-4px_16px_rgba(0,0,0,0.04)]">
+        <button onclick="app.navigate('home')" class="flex flex-col items-center gap-0.5 text-gray-400 hover:text-pink-400 w-full nav-btn" data-target="home">
+            <i class="fa-solid fa-compass text-lg"></i>
+            <span class="text-[10px] font-cute font-extrabold">Explore</span>
+        </button>
+        <button onclick="app.navigate('library')" class="flex flex-col items-center gap-0.5 text-gray-400 hover:text-pink-400 w-full nav-btn" data-target="library">
+            <i class="fa-solid fa-bookmark text-lg"></i>
+            <span class="text-[10px] font-cute font-extrabold">Library</span>
+        </button>
+        <button onclick="app.navigate('write')" class="flex flex-col items-center justify-center -mt-6 w-14 h-14 bg-pastel-pink text-white rounded-full shadow-lg border-4 border-white transform transition active:scale-95 nav-btn" data-target="write">
+            <i class="fa-solid fa-pen-nib text-lg text-pink-700"></i>
+        </button>
+        <button onclick="app.navigate('communities')" class="flex flex-col items-center gap-0.5 text-gray-400 hover:text-pink-400 w-full nav-btn" data-target="communities">
+            <i class="fa-solid fa-comment-dots text-lg"></i>
+            <span class="text-[10px] font-cute font-extrabold">Vibes</span>
+        </button>
+        <button onclick="app.navigate('profile')" class="flex flex-col items-center gap-0.5 text-gray-400 hover:text-pink-400 w-full nav-btn" data-target="profile">
+            <i class="fa-solid fa-circle-user text-lg"></i>
+            <span class="text-[10px] font-cute font-extrabold">Profile</span>
+        </button>
+    </nav>
+
+    <!-- Custom Meme Generator Modal Drawer -->
+    <div id="meme-modal" class="fixed inset-0 bg-black/60 z-[999] opacity-0 pointer-events-none transition-all duration-300 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl w-full max-w-lg p-6 shadow-2xl transform scale-95 transition-all duration-300 flex flex-col max-h-[90vh]">
+            <div class="flex justify-between items-center pb-4 border-b border-gray-100">
+                <h3 class="font-cute font-black text-xl text-gray-800">🎨 Drop Custom Gen Z Meme</h3>
+                <button onclick="app.toggleMemeModal(false)" class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center hover:bg-gray-200 transition">
+                    <i class="fa-solid fa-xmark text-gray-500"></i>
+                </button>
+            </div>
+            
+            <div class="overflow-y-auto flex-1 py-4 flex flex-col gap-4">
+                <!-- Canvas Sandbox -->
+                <div class="flex justify-center bg-gray-50 p-2 rounded-2xl border border-dashed border-gray-200">
+                    <canvas id="meme-canvas" width="400" height="300" class="max-w-full rounded-lg border shadow-sm h-auto bg-white"></canvas>
+                </div>
+
+                <!-- Choose Meme Design -->
+                <div>
+                    <span class="text-xs font-bold text-gray-400 uppercase tracking-wider block mb-2">Select Viral Template</span>
+                    <div class="grid grid-cols-4 gap-2">
+                        <button type="button" onclick="app.setMemeTemplate('pikachu')" class="p-2 border rounded-xl hover:border-pink-300 bg-yellow-50 text-xs font-extrabold text-amber-700 flex flex-col items-center gap-1">
+                            <span>😲</span> Pikachu
+                        </button>
+                        <button type="button" onclick="app.setMemeTemplate('drake')" class="p-2 border rounded-xl hover:border-pink-300 bg-orange-50 text-xs font-extrabold text-orange-700 flex flex-col items-center gap-1">
+                            <span>👉</span> rejection
+                        </button>
+                        <button type="button" onclick="app.setMemeTemplate('cat')" class="p-2 border rounded-xl hover:border-pink-300 bg-pink-50 text-xs font-extrabold text-pink-700 flex flex-col items-center gap-1">
+                            <span>🙀</span> panik
+                        </button>
+                        <button type="button" onclick="app.setMemeTemplate('cloud')" class="p-2 border rounded-xl hover:border-pink-300 bg-indigo-50 text-xs font-extrabold text-indigo-700 flex flex-col items-center gap-1">
+                            <span>☁️</span> 3am thoughts
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Input captions -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-500 mb-1 ml-1">Top Text</label>
+                        <input type="text" id="meme-top-text" oninput="app.drawMemeText()" placeholder="Bestie when..." class="w-full px-3 py-2 rounded-xl bg-gray-50 border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-pink-200 focus:border-pink-300">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-500 mb-1 ml-1">Bottom Text</label>
+                        <input type="text" id="meme-bottom-text" oninput="app.drawMemeText()" placeholder="No cap" class="w-full px-3 py-2 rounded-xl bg-gray-50 border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-pink-200 focus:border-pink-300">
+                    </div>
+                </div>
+            </div>
+
+            <div class="pt-4 border-t border-gray-100 flex justify-end gap-2">
+                <button onclick="app.toggleMemeModal(false)" class="px-4 py-2 text-sm font-bold text-gray-500 hover:bg-gray-100 rounded-xl transition">Cancel</button>
+                <button onclick="app.insertGeneratedMeme()" class="px-5 py-2 text-sm bg-pastel-pink text-pink-700 font-extrabold rounded-xl hover:bg-pink-200 transition shadow-sm">Save Meme & Close ✨</button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Firebase Imports Module -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, updateDoc, collection, query, onSnapshot, getDocs, deleteDoc, arrayUnion, arrayRemove } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Global state reference
+        let db = null;
+        let auth = null;
+        let isFirebaseConnected = false;
+        
+        // Setup identifiers
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'random-read-live-v3';
+        let firebaseConfig = null;
+
+        // Try load provided system database credentials
+        if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+            try {
+                firebaseConfig = JSON.parse(__firebase_config);
+            } catch (e) {
+                console.warn("Could not parse config, falling back to mock environment", e);
+            }
+        }
+
+        // Primary Firebase initialization
+        if (firebaseConfig) {
+            try {
+                const firebaseApp = initializeApp(firebaseConfig);
+                db = getFirestore(firebaseApp);
+                auth = getAuth(firebaseApp);
+                
+                // Rule 3 Priority Sequence: Wait for Authenticated State
+                const token = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+                if (token) {
+                    await signInWithCustomToken(auth, token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+                isFirebaseConnected = true;
+                
+                // Update Badge UI
+                document.getElementById('db-status-badge').className = "fixed top-20 right-4 z-40 bg-emerald-100 text-emerald-800 text-[11px] font-bold px-3 py-1.5 rounded-full border border-emerald-200 shadow-sm flex items-center gap-1.5";
+                document.getElementById('db-status-badge').innerHTML = `<i class="fa-solid fa-cloud"></i> Cloud Live`;
+            } catch (err) {
+                console.error("Firebase auth/conn failed. Reverting to local state fallback:", err);
+                document.getElementById('db-status-badge').className = "fixed top-20 right-4 z-40 bg-pink-100 text-pink-800 text-[11px] font-bold px-3 py-1.5 rounded-full border border-pink-200 shadow-sm flex items-center gap-1.5";
+                document.getElementById('db-status-badge').innerHTML = `<i class="fa-solid fa-cloud-slash"></i> Offline Sandbox`;
+            }
+        } else {
+            // Local fallback badge
+            document.getElementById('db-status-badge').className = "fixed top-20 right-4 z-40 bg-purple-100 text-purple-800 text-[11px] font-bold px-3 py-1.5 rounded-full border border-purple-200 shadow-sm flex items-center gap-1.5";
+            document.getElementById('db-status-badge').innerHTML = `<i class="fa-solid fa-shield-halved"></i> Sandboxed Mode`;
+        }
+
+
+        // Fallback fallback memory engine
+        const FALLBACK_DRAFTS_KEY = "rr_draft_cache";
+        const FALLBACK_PROFILE_KEY = "rr_profile_cache";
+        const FALLBACK_BOOKS_KEY = "rr_books_cache";
+
+        const SEED_BOOKS = [
+            {
+                id: 'b1',
+                title: "The Barista & The Villain",
+                author: "latte_tears",
+                category: "Fanfiction",
+                coverType: "gradient",
+                coverData: "bg-gradient-to-br from-pastel-purple to-pastel-pink",
+                icon: "fa-mug-hot",
+                tags: ["Romance", "Enemies to Lovers"],
+                reads: 1245000,
+                ratingCount: 1,
+                ratingTotal: 5,
+                description: "He tried to take over the world. She just wanted him to tip on his iced vanilla latte. Things get complicated.",
+                chapters: [
+                    { title: "Chapter 1: No Foam", content: "The bell above the door jingled, signaling the arrival of the city's most feared supervillain. He ordered a green tea matcha latte with extra brown sugar. His cape kept dragging in the puddle from the umbrella stand, and I wanted so bad to tell him, but the aura of pure death around him stayed my hand." },
+                    { title: "Chapter 2: Spilled Secrets", content: "I accidentally spilled organic oat milk right on his matte black cape. I thought he would vaporize me on the spot, but he just sighed heavily, took out a designer handkerchief, and patted it dry. 'The laundry fee for silk weave is outrageous,' he murmured." }
+                ],
+                comments: [
+                    { id: 'c_init_1', user: "chaotic_genz", text: "OMG the tension in chapter 2 is actually IMMACULATE, please write more!", type: "text", timestamp: Date.now() - 3600000 },
+                    { id: 'c_init_2', user: "meme_lord", text: "The villain when she asked if he wants whipped cream:", type: "meme", img: "https://placehold.co/200x150/FFF9A6/2D3748?text=Shocked+Face", timestamp: Date.now() - 1800000 }
+                ]
+            },
+            {
+                id: 'b2',
+                title: "Vampire Roommate Problems",
+                author: "bloody_mary",
+                category: "Novels",
+                coverType: "image",
+                coverData: "https://placehold.co/300x450/2D3748/FFD1DC?text=Vamp+Roomie",
+                icon: "fa-bat",
+                tags: ["Comedy", "Supernatural"],
+                reads: 85200,
+                ratingCount: 1,
+                ratingTotal: 4,
+                description: "Craigslist is wild. My new roommate only comes out after sunset and hoards 'suspicious red organic juices' in our tiny mini-fridge.",
+                chapters: [{ title: "Chapter 1: The Craigslist Ad", content: "The ad said: 'Quiet student looking for flatmate. Rent cheap. Must not use garlic when cooking.' I thought it was a health allergy. Oh, how wrong I was." }],
+                comments: []
+            },
+            {
+                id: 'b3',
+                title: "No Cap: Love In Neon",
+                author: "pixel_prince",
+                category: "Novels",
+             
